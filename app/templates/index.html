@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Certificaciones de Consumo - La Montañita</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>Generador de certificaciones</h1>
+      <p>Completa los datos y genera el certificado automático en PDF.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section>
+            {% for category, message in messages %}
+              <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endwith %}
+
+      <section class="card">
+        <h2>Nuevo cliente</h2>
+        <form method="post" action="{{ url_for('crear_cliente') }}" class="grid">
+          <label>NOMBRE O NIT
+            <input name="nombre_o_nit" required />
+          </label>
+          <label>NUMERO DE ID
+            <input name="numero_id" required />
+          </label>
+          <button type="submit">Guardar cliente</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Generar certificado</h2>
+        <form method="post" action="{{ url_for('generar_certificado') }}" class="grid">
+          <label>Cliente (seleccionar o escribir)
+            <input list="clientes" name="cliente" required />
+            <datalist id="clientes">
+              {% for cliente in clientes %}
+                <option value="{{ cliente['nombre_o_nit'] }}"></option>
+              {% endfor %}
+            </datalist>
+          </label>
+
+          <label>NUMERO DE ID (opcional para guardar cliente nuevo)
+            <input name="numero_id" />
+          </label>
+
+          <label>Obra (seleccionar o escribir)
+            <input list="obras" name="obra" required />
+            <datalist id="obras">
+              {% for obra in obras %}
+                <option value="{{ obra['nombre'] }}"></option>
+              {% endfor %}
+            </datalist>
+          </label>
+
+          <label>Mes de referencia
+            <input name="mes_referencia" value="{{ mes_referencia }}" required />
+          </label>
+
+          <label>Modalidad
+            <select name="modalidad" id="modalidad">
+              <option value="alquiler">alquiler</option>
+              <option value="consumo" selected>consumo</option>
+            </select>
+          </label>
+
+          <label id="cantidad-label">Cantidad de botellones consumidos
+            <input name="cantidad_botellones" id="cantidad" type="number" min="1" value="1" />
+          </label>
+
+          <button type="submit">Generar PDF</button>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      const modalidad = document.getElementById('modalidad');
+      const cantidadLabel = document.getElementById('cantidad-label');
+      const cantidad = document.getElementById('cantidad');
+
+      function toggleCantidad() {
+        const consumo = modalidad.value === 'consumo';
+        cantidadLabel.style.display = consumo ? 'block' : 'none';
+        cantidad.required = consumo;
+      }
+
+      modalidad.addEventListener('change', toggleCantidad);
+      toggleCantidad();
+    </script>
+  </body>
+</html>
