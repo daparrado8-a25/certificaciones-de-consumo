@@ -39,3 +39,18 @@ Si quieres usar el logo real de la empresa en el PDF, coloca el archivo en:
 `app/static/logo.png`
 
 Si no existe, el sistema crea una marca de agua de texto temporal.
+
+
+## Inicio rápido (1 comando)
+
+### Linux / macOS
+```bash
+./start.sh
+```
+
+### Windows (PowerShell)
+```powershell
+./start.ps1
+```
+
+Estos scripts crean `.venv` si no existe, instalan dependencias y levantan la app.
